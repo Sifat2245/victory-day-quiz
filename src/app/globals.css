@@ -1,26 +1,261 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-noto), system-ui, sans-serif;
+  /* one family, two weights: size and colour do the rest */
+  --font-weight-semibold: 500;
+
+  /* the flag's two inks, plus a paper and an ink tinted towards its green */
+  --color-flag: #006a4e;
+  --color-flag-deep: #00523c;
+  --color-field: #033527;
+  --color-sun: #f42a41;
+  --color-sun-deep: #c4152b;
+  --color-paper: #f3f6f2;
+  --color-sheet: #ffffff;
+  --color-ink: #10231b;
+  --color-ink-2: #465a51;
+  --color-ink-3: #66786f;
+  --color-line: rgb(16 35 27 / 0.12);
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-noto), system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+    line-height: 1.2;
+  }
+  button:not(:disabled), summary, label:has(input) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  dialog {
+    margin: auto;
+  }
+  dialog::backdrop {
+    background: rgb(3 30 22 / 0.6);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, ::before, ::after { animation: none !important; transition: none !important; }
+    .digit-out { display: none; }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility field {
+  width: 100%;
+  height: 52px;
+  border-radius: 10px;
+  border: 1px solid rgb(16 35 27 / 0.28);
+  background: var(--color-sheet);
+  padding: 0 16px;
+  font-size: 17px;
+  color: var(--color-ink);
+  transition: border-color 150ms var(--ease-out);
+  &:focus {
+    outline: 2px solid var(--color-flag);
+    outline-offset: -1px;
+    border-color: transparent;
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--color-sun-deep);
+  }
+}
+
+@keyframes rise {
+  from { transform: translateY(10px); }
+}
+@utility rise {
+  animation: rise 500ms var(--ease-out) both;
+}
+
+/* ---- hero scene ---- */
+@keyframes sunrise {
+  from { transform: translateY(70%); }
+}
+@utility sunrise {
+  /* after the opening, the disc is already in place */
+  html:not([data-splash]) & {
+    animation: sunrise 1800ms var(--ease-out) both;
+  }
+}
+@keyframes flock {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(920%, -110%, 0); }
+}
+@utility flock {
+  animation: flock 36s linear -17s infinite;
+}
+@utility flock-late {
+  animation: flock 62s linear -36s infinite;
+}
+@keyframes wing {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(-0.45); }
+}
+@utility wing {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wing 420ms ease-in-out infinite alternate;
+}
+
+/* ---- the exam button, once the exam is open ---- */
+@keyframes beckon {
+  from { box-shadow: 0 0 0 0 var(--ring); opacity: 0.6; }
+  70%, to { box-shadow: 0 0 0 16px var(--ring); opacity: 0; }
+}
+@utility beckon {
+  --ring: var(--color-flag);
+  position: relative;
+  &.bg-white { --ring: white; }
+  /* two rings, one after the other, like the rings of the opening */
+  &::before, &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    animation: beckon 2200ms ease-out infinite both;
+  }
+  &::after { animation-delay: 450ms; }
+}
+@keyframes nudge {
+  0%, 60%, to { transform: none; }
+  30% { transform: translateX(5px); }
+}
+@utility nudge {
+  animation: nudge 2200ms ease-in-out infinite;
+}
+
+/* ---- timers ---- */
+@keyframes digit-in {
+  from { transform: translateY(-100%); }
+}
+@keyframes digit-out {
+  from { transform: none; }
+  to { transform: translateY(100%); }
+}
+@utility digit-in {
+  animation: digit-in 320ms var(--ease-out);
+}
+@utility digit-out {
+  animation: digit-out 320ms var(--ease-out) forwards;
+}
+
+/* ---- opening ---- */
+#splash {
+  display: none;
+  --disc: min(56vw, 42svh, 360px);
+  /* the disc and its date are centred together */
+  --middle: calc(50% - 64px);
+}
+:is([data-splash="in"], [data-splash="out"]) #splash {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: block;
+  overflow: hidden;
+  color: white;
+  touch-action: none;
+}
+.splash-cover {
+  position: absolute;
+  inset: 0;
+  background: var(--color-flag);
+}
+.splash-rings span {
+  position: absolute;
+  left: calc(50% - 100vmax);
+  top: calc(var(--middle) - 100vmax);
+  width: 200vmax;
+  height: 200vmax;
+  border-radius: 50%;
+  border: 2px solid rgb(255 255 255 / 0.5);
+  animation: splash-ring 2200ms cubic-bezier(0.2, 0.5, 0.4, 1) both;
+}
+#splash-disc {
+  position: absolute;
+  left: calc(50% - var(--disc) / 2);
+  top: calc(var(--middle) - var(--disc) / 2);
+  width: var(--disc);
+  height: var(--disc);
+}
+#splash-disc svg { display: block; width: 100%; height: 100%; animation: splash-disc 450ms var(--ease-out) both; }
+#splash-disc circle { fill: var(--color-sun); }
+#splash-disc .splash-city {
+  fill: white;
+  stroke: var(--color-sun-deep);
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: splash-city 350ms 1300ms var(--ease-out) both;
+}
+#splash-disc path {
+  fill: #ffb21a;
+  stroke: #ffb21a;
+  stroke-width: 2.5;
+  stroke-dasharray: 1 1;
+  animation: splash-draw 1000ms 250ms ease-in-out both, splash-fill 400ms 1050ms linear both;
+}
+.splash-text {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--middle) + var(--disc) / 2 + 20px);
+  text-align: center;
+  font-size: clamp(34px, 9vw, 48px);
+  line-height: 1.5;
+  animation: rise 400ms 150ms var(--ease-out) both;
+}
+.splash-dates { height: 1.5em; overflow: hidden; }
+.splash-dates ul { animation: splash-dates 1500ms 250ms cubic-bezier(0.6, 0, 0.2, 1) both; }
+.splash-dates li { height: 1.5em; white-space: nowrap; }
+.splash-text p { font-size: 20px; color: rgb(255 255 255 / 0.75); }
+
+/* the disc flies to the sun in the hero while the cover clears */
+[data-splash="in"] #sun { opacity: 0; }
+[data-splash="out"] #sun { animation: splash-sun 1ms 745ms linear both; }
+[data-splash="out"] #splash { pointer-events: none; }
+[data-splash="out"] .splash-cover { opacity: 0; transition: opacity 500ms 250ms linear; }
+[data-splash="out"] :is(.splash-text, .splash-rings) { opacity: 0; transition: opacity 200ms linear; }
+[data-splash="out"] #splash-disc { opacity: 0; transition: transform 750ms cubic-bezier(0.6, 0, 0.2, 1), opacity 250ms 750ms linear; }
+[data-splash="out"] #splash-disc :is(path, .splash-city) { opacity: 0; transition: opacity 350ms linear; }
+
+@keyframes splash-ring {
+  from { transform: scale(0.03); opacity: 1; }
+  to { transform: scale(1); opacity: 0; }
+}
+@keyframes splash-disc {
+  from { transform: scale(0.1); }
+}
+@keyframes splash-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes splash-fill {
+  from { fill-opacity: 0; }
+}
+@keyframes splash-city {
+  from { transform: scale(0); }
+}
+@keyframes splash-dates {
+  to { transform: translateY(calc(var(--steps) * -1.5em)); }
+}
+@keyframes splash-sun {
+  from { opacity: 0; }
 }

@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Victory Day quiz, Our Narayanganj
 
-## Getting Started
+Landing page, online exam and admin panel for the বিজয় দিবস অলিম্পিয়াড ২০২৬.
 
-First, run the development server:
+| Page | Path |
+| --- | --- |
+| Landing page | `/` |
+| Registration, exam, result | `/quiz` |
+| Admin panel | `/our-narayanganj/admin/panel` |
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Run it
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Copy `.env.example` to `.env.local` and fill in the three values.
+2. `npm install`
+3. `npm run db:setup` creates the tables and loads the questions (safe to run again).
+4. `npm run dev`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+When deploying, set the same three variables on the host. `vercel.json` places the functions next to the Neon database.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Where things are
 
-## Learn More
+- `db/questions.private.json`: the 25 questions and answers. Git ignores this file, so keep your own copy. After editing it, run `npm run db:setup`; the running site picks it up within a minute.
+- `src/server/quiz.ts`: registration, exam clock, scoring, exit limit.
+- `src/hooks/useExamGuard.ts`: what gets recorded during the exam.
+- `src/app/<route>/components`: the parts of each page.
+- `src/app/(home)/components/story.ts`: the history chapters and their videos. Keep exam answers out of it.
+- `public/brand/logo.png`: replace this file to change the logo.
 
-To learn more about Next.js, take a look at the following resources:
+Start time, exam length, seats, the exit rule and the optional group code are changed in the admin panel under Settings.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Before the start, visitors see a countdown and cannot register. From then on people register and begin straight away, until the seats are full, an admin stops it under Settings, or the results are released.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Marks stay hidden from participants until an admin presses "Release results" under Submissions. Changing the start time opens the exam again and hides the marks. The posters and the result sheet are drawn in the browser by `src/utils/images`.
 
-## Deploy on Vercel
+Each participant gets a six-digit entry code to get back in on another phone. If someone loses theirs, it is in the admin panel under Participants. Changing `SESSION_SECRET` changes every code.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Photo credits
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `memorial.webp`: Nasir Khan Saikat, CC BY-SA 2.0, recoloured, flag removed. The derived image is under the same licence.
+- `march-7.webp`: Press Information Department, public domain.
+- `jagannath-hall.webp`: Pritam Saha, CC BY-SA 4.0.
+- `refugees.webp`: ETH-Bibliothek Zürich, CC BY-SA 4.0.
+- `aparajeyo.webp`: Nurunnaby Chowdhury (Hasive), CC BY-SA 4.0.
+- `intellectuals.webp`: Muhammad Nazmul Hasan, CC BY-SA 3.0.
+- `surrender.webp`: Indian Navy, GODL-India.
+
+All come from Wikimedia Commons, were turned black and white, and are credited in the site footer. Derived images keep the licence of the original. Keep the credits if you keep the photos.
